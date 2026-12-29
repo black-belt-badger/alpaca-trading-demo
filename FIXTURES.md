@@ -21,14 +21,15 @@ Stack lock and Cabal freeze. Hpack generates both Cabal files. Archive
 verification uses the Client archive's own isolation and install scripts.
 All other package sources and guides are authored for this Demo. The list
 covers each enclosing file in the distribution except this ledger itself.
+The Git checkout also has an ignore file and CI workflow outside the package.
 Run python3 -I scripts/inventory.py in a clean root to check it.
 
 ```
-62f4493d964cc73af4247136795bf942a5012347448d520ee632c87a291cfcae  CHANGELOG.md
+4e557fcd640a4b009ab65a70b622edad251e56df5bbcfc2ddb2c30d57c4b4874  CHANGELOG.md
 b9508ab419d0a5b0be8ff0e2f5fbcd462d84d15ca3d7e0671ed6d94caa704162  GUIDE.md
 f4cdd6f91a7c824d17f86df0009df2f1d31fb073404b8ae7c2939740c56daef8  LICENSE
-f92a963314942cbffbd0af8161aaeb8610346f813d1efcef5bbfdbe8019d0007  README.md
-db5837c71aaa0ff591fbea074e306eed580c828874cf987624c645420381ae08  alpaca-trading-demo.cabal
+27b6a36e4ce14533074a2af2160183dac36a5a2781b6b0712f2c7e7cb1d75422  README.md
+b7bb295f03dd7fdbd4b61039b644c52af1f77508f1ffaf2fa57b242e8eb1f712  alpaca-trading-demo.cabal
 982c6c7c6b8d5d51d4de948b020f99781e9314ac08b7ecc62606529009bb56af  app/Main.hs
 834277996403c905e3cffabff2a2bba62a542961d72de929f590af8b96a26fc0  app/stdout.c
 56d5ccdd957a8bb8cd722c2a1fb531311ff65b7e1adbfa805075d9a53976cd0a  cabal.project
@@ -39,11 +40,11 @@ a1ec6d0bdcb33d90194c791dbda5d547be51d2a02e056dfca35fcaedea189c50  examples/offli
 af15268332204297a6f3cf12924c82635b8c62a6c69f3b66ddf8106ededee310  examples/offline-consumer/package.yaml
 c454adb85b0b4bc6f99795a02c67d6a0934f0f6ced642ce88d72dd70eb7f940e  examples/offline-consumer/src/Walkthrough.hs
 fa194a5620a1a9d3879e0ea93fe658b0eb568060ce0ff2981733400aff2643db  offline.txt
-a13054acbf1e04b72e65c295aedb187417e7043da1386c9ee881350f53c70037  package.yaml
+da866acf92558f8044570d9c945da29d915675018dac10ce7554ea477528072f  package.yaml
 8ae97071ef76ccd6cf89f7e67fe0d57d70b32751ad414d2036c7b4594b6d689d  scripts/docs.py
 c1668ea456c41e9c75d76c5fba715cb6019a7ec752365ff12c7f475d20c24a42  scripts/docs.sh
 64ce4e0e8e5cd70d6aae4520f47b79d2e68992d482aee7ae861b0ae5d711e3d8  scripts/install.sh
-06892331fd8fb373cc1e517b4c17b337ccb61ecfa713bb87c34480577d7d6bbc  scripts/inventory.py
+1d7142f8ccc6c4e81c0f5cae5a16cdcafad85af4857058ddf6209165e272cd82  scripts/inventory.py
 61e2bb7e8a16d2dce3e61b65b56ffdf6830ca4b12dcebcbb96cfa65a8812a2ae  scripts/negative.sh
 2a5c0216db03922e1e1d7f96f0466f033afa21344e249794783ec340f6837efc  scripts/replay.sh
 96a9d61f0a2ff435952a0162f52f27417378f220747fb76934cf840920412e51  src/Check.hs

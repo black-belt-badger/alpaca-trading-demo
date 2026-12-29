@@ -10,6 +10,8 @@ synopsis:       Offline walkthrough of nine typed Alpaca Trading reads
 description:    Replay synthetic projections by default. Includes an explicit, bounded
                 maintenance check for existing paper data and an independent offline caller.
 category:       Finance
+homepage:       https://github.com/black-belt-badger/alpaca-trading-demo#readme
+bug-reports:    https://github.com/black-belt-badger/alpaca-trading-demo/issues
 author:         Marek Dudek
 maintainer:     Marek Dudek <marek.dudek@gmail.com>
 copyright:      2026 Marek Dudek
@@ -44,6 +46,10 @@ extra-doc-files:
     scripts/inventory.py
     test/offline.py
     test/peer.py
+
+source-repository head
+  type: git
+  location: https://github.com/black-belt-badger/alpaca-trading-demo
 
 executable alpaca-trading-demo
   main-is: Main.hs

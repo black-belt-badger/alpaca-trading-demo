@@ -7,6 +7,7 @@ description: |
   Replay synthetic projections by default. Includes an explicit, bounded
   maintenance check for existing paper data and an independent offline caller.
 category: Finance
+github: black-belt-badger/alpaca-trading-demo
 author: Marek Dudek
 maintainer: "Marek Dudek <marek.dudek@gmail.com>"
 copyright: "2026 Marek Dudek"
