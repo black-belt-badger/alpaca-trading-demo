@@ -1,0 +1,24 @@
+verbatim:
+  cabal-version: "2.2"
+name: offline-consumer
+version: 0.1.0.0
+synopsis: Offline Trading walkthrough
+description: Construct typed reads and check synthetic projections against installed libraries.
+category: Finance
+author: Marek Dudek
+maintainer: "Marek Dudek <marek.dudek@gmail.com>"
+copyright: "2026 Marek Dudek"
+license: MIT
+license-file: LICENSE
+extra-source-files: [package.yaml]
+executables:
+  offline-consumer:
+    main: Main.hs
+    source-dirs: [app, src]
+    ghc-options: -Wall -threaded
+    dependencies:
+    - base >= 4.20 && < 4.21
+    - bytestring >= 0.12 && < 0.13
+    - text >= 2.1 && < 2.2
+    - alpaca-trading-api >= 0.1.0.0 && < 0.2
+    - alpaca-trading-client >= 0.1.0.0 && < 0.2

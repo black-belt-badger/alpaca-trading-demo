@@ -1,0 +1,2 @@
+packages: . ../alpaca-trading-api ../alpaca-trading-client
+offline: True

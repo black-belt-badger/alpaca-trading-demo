@@ -1,0 +1,13 @@
+synthetic | account | active, null account number
+synthetic | US clock | closed
+synthetic | assets | one active equity
+synthetic | asset | ZZ.D, not tradable
+synthetic | positions | empty
+synthetic | position | quantity 2.500
+synthetic | orders | one order
+synthetic | order | limit, null notional
+synthetic | order by client ID | unknown status retained
+synthetic failure | 403 Forbidden
+synthetic failure | 200 MalformedSuccess
+synthetic failure | InvalidLimit before dispatch
+Offline replay complete | 9 reads, 3 expected failures, 0 requests
