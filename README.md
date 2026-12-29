@@ -3,7 +3,7 @@
 Published on [Hackage][release] under the MIT license. The first commit
 (`18bbfe2e26fb2670bbbe7b9b071efaffa7ea4455`) contains the files from the original
 source archive. Its SHA-256 is `b3608dcc1d88cfc208e46d335b444e2dde913201f559195e7b06226ddf3c6e21`.
-The Git checkout adds repository metadata, updated guides and CI.
+The Git checkout also includes post-release maintenance and CI.
 
 [release]: https://hackage.haskell.org/package/alpaca-trading-demo-0.1.0.0
 
