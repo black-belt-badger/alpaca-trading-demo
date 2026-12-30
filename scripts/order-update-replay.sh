@@ -1,0 +1,66 @@
+#!/bin/bash
+# Run from three sibling candidate trees in an isolated network namespace.
+set -euo pipefail
+[[ $# == 1 && $1 == /* && ${TMPDIR:-} == /* ]]
+[[ $(awk -F: 'NR>2 {gsub(/ /,"",$1); print $1}' /proc/net/dev) == lo ]]
+awk 'NR>1 && $1!="lo" {exit 1}' /proc/net/route
+awk '$NF!="lo" {exit 1}' /proc/net/ipv6_route
+echo "Build namespace contains only loopback and no external routes"
+demo=$(realpath -e "$(dirname "$0")/..")
+api=$(realpath -e "$demo/../alpaca-trading-api")
+client=$(realpath -e "$demo/../alpaca-trading-client")
+out=$(realpath -e "$1")
+scratch=$(realpath -e "$TMPDIR")
+[[ -d $out && -d $scratch && -w $out && -w $scratch ]]
+[[ -z $(find "$out" -mindepth 1 -maxdepth 1 -print -quit) ]]
+for source in "$api" "$client" "$demo"; do
+    [[ $out != "$source" && $out != "$source/"* ]]
+    [[ $scratch != "$source" && $scratch != "$source/"* ]]
+done
+ip link set lo up
+unset APCA_API_KEY_ID APCA_API_SECRET_KEY ALPACA_PAPER_KEY_ID ALPACA_PAPER_SECRET_KEY
+unset GHC_PACKAGE_PATH STACK_YAML CABAL_PROJECT GHCRTS
+export GHC_ENVIRONMENT=- TMPDIR="$scratch"
+
+{
+    printf 'packages:\n  "%s"\n  "%s"\n  "%s"\n' "$api" "$client" "$demo"
+    cat <<'PROJECT'
+offline: True
+active-repositories: hackage.haskell.org:merge
+package alpaca-trading-client
+  flags: +offline-replay
+package alpaca-trading-demo
+  flags: +offline-replay
+PROJECT
+} >"$out/cabal.project"
+cp "$demo/cabal.project.freeze" "$out/"
+inputs=(--project-dir="$out" --builddir="$out/build" --offline)
+cabal test "${inputs[@]}" --enable-tests --ghc-options=-Werror -j2 --test-show-details=direct all
+cabal build "${inputs[@]}" --enable-tests --ghc-options=-Werror -j2 exe:alpaca-trading-demo
+bin=$(cabal list-bin "${inputs[@]}" --enable-tests --ghc-options=-Werror exe:alpaca-trading-demo)
+install -D -m 755 "$bin" "$out/installed/bin/alpaca-trading-demo"
+mkdir "$out/empty"
+(
+    cd "$out/empty"
+    ../installed/bin/alpaca-trading-demo >"$out/default.txt"
+    ../installed/bin/alpaca-trading-demo --offline-order-update-replay >"$out/replay.txt"
+    if ../installed/bin/alpaca-trading-demo --offline-order-update-replay https://example.invalid         >"$out/rejected.txt"; then
+        echo "accepted an unexpected origin argument"
+        exit 1
+    fi
+)
+cmp "$demo/offline.txt" "$out/default.txt"
+cmp "$demo/order-update-replay.txt" "$out/replay.txt"
+grep -Fx 'Invalid arguments. Run without arguments for offline replay.' "$out/rejected.txt"
+# Exercise the exact installed opt-in build's existing one-shot paper check
+# against the same isolated synthetic TLS peer as the public package replay.
+mkdir -p "$out/peer/test"
+cp -R "$client/scripts" "$out/peer/"
+cp "$demo/test/peer.py" "$client/test/namespace.sh" "$out/peer/test/"
+(cd "$out/peer"; bash scripts/isolated.sh "$out/installed/bin/alpaca-trading-demo")
+(
+    cd "$out"
+    sha256sum installed/bin/alpaca-trading-demo default.txt replay.txt rejected.txt >installed.sha256
+    sha256sum -c installed.sha256
+)
+echo "PASS combined tests and installed transcripts"

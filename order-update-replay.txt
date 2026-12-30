@@ -1,0 +1,5 @@
+Synthetic paper order-update replay
+A REST confirmed: filled, 0.3000, 12.3400, 2027-01-02T03:04:03Z
+B REST confirmed: canceled, 0, null, 2027-01-02T03:04:02Z
+Each run dispatched four GETs. One run observed an execution the other missed.
+Final order views matched exactly in both runs.

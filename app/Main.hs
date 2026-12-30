@@ -1,7 +1,11 @@
+{-# LANGUAGE CPP #-}
 -- | Exact byte arguments. RTS option processing is disabled at link time.
 module Main (main) where
 
 import Check (paperCheck)
+#ifdef OFFLINE_REPLAY
+import Alpaca.Trading.Paper.Offline (replayOrderUpdates)
+#endif
 import Control.Exception
 import qualified Data.ByteString as B
 import Receipt
@@ -39,6 +43,9 @@ run = do
     [] -> case transcript of
       Nothing -> pure False
       Just bytes -> B.putStr bytes >> pure True
+#ifdef OFFLINE_REPLAY
+    ["--offline-order-update-replay"] -> replayOrderUpdates >>= B.putStr >> pure True
+#endif
     ["--paper-read-check"] -> do
       -- Keep the process alarm armed through validation, output and exit.
       let processSeconds = 270
