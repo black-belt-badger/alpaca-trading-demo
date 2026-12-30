@@ -41,11 +41,12 @@ run = do
       Just bytes -> B.putStr bytes >> pure True
     ["--paper-read-check"] -> do
       -- Keep the process alarm armed through validation, output and exit.
-      let seconds = 270
+      let processSeconds = 270
+          -- Reserve one second for a failure receipt if the journey runs out.
+          journeyMicros = (processSeconds - 1) * 1000000
       terminateOn Signals.realTimeAlarm
-      _ <- Signals.scheduleAlarm seconds
-      -- Leave one second for a failure receipt if the journey runs out.
-      receipt <- paperCheck ((seconds - 1) * 1000000)
+      _ <- Signals.scheduleAlarm processSeconds
+      receipt <- paperCheck journeyMicros
       if valid receipt
         then B.putStr (render receipt) >> pure (passed receipt)
         else pure False

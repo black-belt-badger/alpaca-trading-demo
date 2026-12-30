@@ -49,7 +49,7 @@ Open the [independent Main](examples/offline-consumer/app/Main.hs) and
 This independent project is not affiliated with or endorsed by Alpaca.
 See the [MIT license](LICENSE) for original project material. Use verified
 0.1.0.0 source archives supplied together, with the prepared caches and
-tool versions below. No registry release is assumed. In a fresh directory
+tool versions below. This procedure uses local archives. In a fresh directory
 inside a loopback-only environment without credentials, set ARCHIVES to
 the absolute archive directory. Check all SHA-256 values against a trusted
 manifest before unpacking. Use one offline-consumer at a time.
@@ -221,8 +221,9 @@ skips require passing offline evidence and explicit signed acceptance of
 each unverified lookup and all untested selections. Hold on any failure.
 Recheck after drift without editing the frozen guides.
 
-No observed paper coverage yet. Even a future pass only covers the choices
-observed for that account at that time. Paper simulation cannot predict
-fills, liquidity or live performance and proves no entitlement. No production,
-order creation, other mutations, wallet calls, streams or account changes.
-Never create data to fill a coverage gap.
+The maintainer verified all nine reads against a paper account on
+29 December 2026. That observation covers the choices used for that account
+at that time. The default walkthrough and automated checks use synthetic
+data. Paper simulation cannot predict fills, liquidity or live performance.
+The check is limited to the paper GETs listed above. Never create data to
+fill a coverage gap.
