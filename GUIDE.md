@@ -44,6 +44,28 @@ Open the [independent Main](examples/offline-consumer/app/Main.hs) and
    redirect, 401, 403, 404, 429 and server failures. Never log response
    text, request targets, account information or exception details.
 
+## Synthetic order-update replay
+
+Use the three candidate sibling trees with the prepared Cabal cache and
+the same toolchain as the package checks below. Choose an existing empty
+build directory and an executable temporary directory on persistent
+storage outside all three sources. Set OUT and TMPDIR to those absolute
+paths, export TMPDIR and run from the Demo source root.
+
+```sh
+unshare -Urn bash scripts/order-update-replay.sh "$OUT"
+"$OUT/installed/bin/alpaca-trading-demo" --offline-order-update-replay
+```
+
+The build script verifies loopback isolation and enables `offline-replay`
+for both Client and Demo. The replay starts with invented order IDs,
+exercises a gap and confirms both final views against separate synthetic
+REST fixtures. The two runs reach the same final tuples while reporting
+different sets of observed executions. The transcript describes the
+scripted observations. The command needs no configuration or credentials.
+The default build from the published 0.1.0.0 dependencies retains the
+original commands.
+
 ## Install from source archives
 
 This independent project is not affiliated with or endorsed by Alpaca.
