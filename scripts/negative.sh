@@ -5,11 +5,11 @@ cp -R . "$out/mutation"
 (
     cd "$out/mutation"
     mv GUIDE.md "$out/held"
-    if python3 -I scripts/inventory.py >"$out/missing" 2>&1; then exit 1; fi
+    if bash scripts/check-source.sh >"$out/missing" 2>&1; then exit 1; fi
     grep -F GUIDE.md "$out/missing"
     mv "$out/held" GUIDE.md
     touch test/unlisted.json
-    if python3 -I scripts/inventory.py >"$out/unlisted" 2>&1; then exit 1; fi
+    if bash scripts/check-source.sh >"$out/unlisted" 2>&1; then exit 1; fi
     grep -F test/unlisted.json "$out/unlisted"
 )
 # Same package and version, changed bytes.

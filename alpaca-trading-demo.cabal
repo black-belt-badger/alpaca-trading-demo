@@ -24,6 +24,9 @@ extra-source-files:
     package.yaml
     stack.yaml
     stack.yaml.lock
+    stack-source-checks.yaml
+    stack-source-checks.yaml.lock
+    scripts/Inventory.hs
     cabal.project
     cabal.project.freeze
     test/sentinel.c
@@ -39,13 +42,13 @@ extra-doc-files:
     examples/offline-consumer/package.yaml
     examples/offline-consumer/offline-consumer.cabal
     examples/offline-consumer/app/Main.hs
+    scripts/check-source.sh
     scripts/docs.sh
     scripts/install.sh
     scripts/negative.sh
     scripts/order-update-replay.sh
     scripts/replay.sh
     scripts/docs.py
-    scripts/inventory.py
     test/offline.py
     test/peer.py
 

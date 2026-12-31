@@ -35,7 +35,7 @@ stack --numeric-version
 cabal --version
 [[ $(hpack --version) == 'hpack version 0.39.6' ]]
 sha256sum stack.yaml.lock cabal.project.freeze >"$out/locks.sha256"
-python3 -I scripts/inventory.py
+bash scripts/check-source.sh
 for path in . examples/offline-consumer ../alpaca-trading-api ../alpaca-trading-client; do
     (cd "$path"; cp *.cabal "$out/expected"; hpack --force; cmp *.cabal "$out/expected"; cabal check)
 done
