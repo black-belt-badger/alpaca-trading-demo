@@ -59,5 +59,27 @@ jobs:
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=071e76b007cea2e8a6fc28feba7346ea6eeb09730f62a2b1383c4bc9f98e8d1f
+          digest=17de7ba3b62c15f2eb2c6bf71ebff28249d81374491c48411cd077f935c370d7
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"
+      - name: Install and verify scripted recovery with pinned Trading sources
+        run: |
+          root="$RUNNER_TEMP/stream"
+          mkdir -p "$root"/alpaca-trading-{api,client,demo} "$root/out" "$root/tmp"
+          fetch_source() {
+            local package=$1 revision=$2
+            curl -fsSL --retry 3 "https://codeload.github.com/black-belt-badger/$package/tar.gz/$revision" |
+              tar xz --strip-components=1 -C "$root/$package"
+          }
+          fetch_source alpaca-trading-api edd6887a5afb33016678713372e2be4d5bf21612
+          fetch_source alpaca-trading-client 91aac1abeb44af49568a248bb8633b10859e8e83
+          tar xzf "$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz" --strip-components=1 -C "$root/alpaca-trading-demo"
+          cd "$root/alpaca-trading-demo"
+          cat > cabal.project.local <<'PROJECT'
+          offline: False
+          package alpaca-trading-client
+            flags: +offline-replay
+          package alpaca-trading-demo
+            flags: +offline-replay
+          PROJECT
+          cabal build all --only-dependencies --enable-tests
+          TMPDIR="$root/tmp" unshare -Urn bash scripts/order-update-replay.sh "$root/out"

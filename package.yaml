@@ -33,6 +33,7 @@ extra-doc-files:
 - FIXTURES.md
 - offline.txt
 - order-update-replay.txt
+- stream-recovery.txt
 - examples/offline-consumer/src/Walkthrough.hs
 - examples/offline-consumer/LICENSE
 - examples/offline-consumer/package.yaml

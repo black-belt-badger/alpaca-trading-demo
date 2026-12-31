@@ -66,6 +66,23 @@ scripted observations. The command needs no configuration or credentials.
 The default build from the published 0.1.0.0 dependencies retains the
 original commands.
 
+### Recover a missed fill over loopback
+
+The combined script also runs the installed executable with
+`--offline-stream-recovery`. To repeat this case on Linux, use the same OUT.
+
+```sh
+unshare -Urn sh -ec 'ip link set lo up
+  exec "$1" --offline-stream-recovery' sh "$OUT/installed/bin/alpaca-trading-demo"
+```
+
+The Client opens two local listeners for a scripted WebSocket and HTTP.
+After the initial order GET it sees a partial fill of 0.100. The stream
+drops before the last execution. After resubscribing, a second GET reports
+0.3000 filled at an average of 12.3400. The execution history stays
+incomplete. Compare the [expected transcript](stream-recovery.txt).
+This mode requires a loopback-only namespace and takes no credentials.
+
 ## Install from source archives
 
 This independent project is not affiliated with or endorsed by Alpaca.
