@@ -154,6 +154,16 @@ kernel with serial, initramfs and namespace support. This requires QEMU
 x86_64 TCG, cpio, BusyBox and Debian Python 3.13. The guest has no network
 adapter. Never run [the peer](test/peer.py) directly.
 
+The Python guard checks the Git index and fresh Cabal and Stack source
+distributions against `.python-guard.jsonl`. The retained peer supplies
+independent loopback interoperability evidence. Both `scripts/install.sh`
+and `scripts/order-update-replay.sh` copy it into a scratch directory and hand
+off to the pinned Client's `scripts/isolated.sh`. The Client's
+`test/namespace.sh` invokes the peer in both the host namespace and the guest.
+The guard inventories the Demo's peer and package declarations. CI verifies
+the Client release archive digest before using its launchers. Review the
+baseline when the peer or either replay caller changes.
+
 Replay checks Hpack parity, Cabal metadata, both 0.2 exclusions, inventory
 mutations, locked Stack and offline Cabal tests with -Werror for all three
 packages. The installed checks use an isolated package database and a
