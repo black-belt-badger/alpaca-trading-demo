@@ -44,23 +44,29 @@ mkdir "$out/empty"
     cd "$out/empty"
     ../installed/bin/alpaca-trading-demo >"$out/default.txt"
     ../installed/bin/alpaca-trading-demo --offline-order-update-replay >"$out/replay.txt"
-    if ../installed/bin/alpaca-trading-demo --offline-order-update-replay https://example.invalid         >"$out/rejected.txt"; then
+    ../installed/bin/alpaca-trading-demo --offline-stream-recovery >"$out/recovery.txt"
+    for mode in --offline-stream-recovery --offline-order-update-replay; do
+      if ../installed/bin/alpaca-trading-demo "$mode" https://example.invalid >"$out/rejected.txt"; then
         echo "accepted an unexpected origin argument"
         exit 1
-    fi
+      fi
+      grep -Fx 'Invalid arguments. Run without arguments for offline replay.' "$out/rejected.txt"
+    done
 )
+cmp "$demo/stream-recovery.txt" "$out/recovery.txt"
+cat "$out/recovery.txt"
 cmp "$demo/offline.txt" "$out/default.txt"
 cmp "$demo/order-update-replay.txt" "$out/replay.txt"
-grep -Fx 'Invalid arguments. Run without arguments for offline replay.' "$out/rejected.txt"
 # Exercise the exact installed opt-in build's existing one-shot paper check
 # against the same isolated synthetic TLS peer as the public package replay.
-mkdir -p "$out/peer/test"
-cp -R "$client/scripts" "$out/peer/"
-cp "$demo/test/peer.py" "$client/test/namespace.sh" "$out/peer/test/"
-(cd "$out/peer"; bash scripts/isolated.sh "$out/installed/bin/alpaca-trading-demo")
+# The Client's ordinary-peer phase runs its own Haskell test executable.
+# The installed Demo has a separate TLS oracle in the transport phase.
+env -i PATH=/usr/bin:/bin unshare -Urnm --propagation private \
+    sh "$client/test/namespace.sh" "$out/installed/bin/alpaca-trading-demo" \
+    "$demo/test/peer.py" "$(readlink /proc/self/ns/net)" "$(readlink /proc/self/ns/mnt)" transport
 (
     cd "$out"
-    sha256sum installed/bin/alpaca-trading-demo default.txt replay.txt rejected.txt >installed.sha256
+    sha256sum installed/bin/alpaca-trading-demo default.txt replay.txt recovery.txt rejected.txt >installed.sha256
     sha256sum -c installed.sha256
 )
 echo "PASS combined tests and installed transcripts"

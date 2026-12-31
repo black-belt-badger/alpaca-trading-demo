@@ -4,7 +4,9 @@ module Main (main) where
 
 import Check (paperCheck)
 #ifdef OFFLINE_REPLAY
-import Alpaca.Trading.Paper.Offline (replayOrderUpdates)
+import Alpaca.Trading.Paper.Offline (Recovery(..), recoverOrder, replayOrderUpdates)
+import qualified Data.Text as Text
+import Data.Text.Encoding (encodeUtf8)
 #endif
 import Control.Exception
 import qualified Data.ByteString as B
@@ -44,6 +46,10 @@ run = do
       Nothing -> pure False
       Just bytes -> B.putStr bytes >> pure True
 #ifdef OFFLINE_REPLAY
+    ["--offline-stream-recovery"] -> do
+      recovery <- recoverOrder
+      B.putStr (renderRecovery recovery)
+      pure True
     ["--offline-order-update-replay"] -> replayOrderUpdates >>= B.putStr >> pure True
 #endif
     ["--paper-read-check"] -> do
@@ -58,3 +64,17 @@ run = do
         then B.putStr (render receipt) >> pure (passed receipt)
         else pure False
     _ -> B.putStr "Invalid arguments. Run without arguments for offline replay.\n" >> pure False
+
+#ifdef OFFLINE_REPLAY
+renderRecovery :: Recovery -> B.ByteString
+renderRecovery recovery = encodeUtf8 $ Text.unlines
+  [ "Synthetic paper stream | subscribed"
+  , "Partial fill observed | " <> observedQuantity recovery
+  , "Connection dropped | reconnected and subscribed again"
+  , "REST confirmed | " <> confirmedStatus recovery
+    <> " | cumulative quantity " <> confirmedQuantity recovery
+    <> " | average price " <> confirmedAverage recovery
+  , "Order GETs | " <> Text.pack (show (orderReads recovery))
+  , "Execution history incomplete | final fill missed during disconnect"
+  ]
+#endif

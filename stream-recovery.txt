@@ -1,0 +1,6 @@
+Synthetic paper stream | subscribed
+Partial fill observed | 0.100
+Connection dropped | reconnected and subscribed again
+REST confirmed | filled | cumulative quantity 0.3000 | average price 12.3400
+Order GETs | 2
+Execution history incomplete | final fill missed during disconnect
