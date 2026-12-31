@@ -43,10 +43,11 @@ jobs:
           stack --system-ghc --no-install-ghc --lock-file=error-on-write build --test --only-dependencies
           echo 'offline: False' > cabal.project.local
           cabal build all --only-dependencies --enable-tests
+          stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory
       - name: Replay all three source archives with isolated synthetic peers
         run: |
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=d0dfd007a0e9c39b003093ad89982ac4d4e9e8e7195c7d7edb81091543c9cb06
+          digest=d035bd18e9928992c58ff2f1905cd6f425def9f4527aad56f3959512b4dff462
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"

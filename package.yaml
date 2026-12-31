@@ -18,6 +18,9 @@ extra-source-files:
 - package.yaml
 - stack.yaml
 - stack.yaml.lock
+- stack-source-checks.yaml
+- stack-source-checks.yaml.lock
+- scripts/Inventory.hs
 - cabal.project
 - cabal.project.freeze
 - test/sentinel.c

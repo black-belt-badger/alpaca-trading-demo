@@ -120,7 +120,7 @@ in a loopback-only build environment, use an absolute empty OUT directory
 and a private TMPDIR, both outside the sources.
 
 ```sh
-python3 -I scripts/inventory.py
+bash scripts/check-source.sh
 hpack --force
 cabal check
 cabal sdist --ignore-project --output-directory="$OUT"
