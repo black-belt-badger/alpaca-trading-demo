@@ -107,11 +107,11 @@ Hpack 0.39.6 and cabal-install 3.16.1.0. Prepare the locked caches first,
 including tests. Both builds use tls 2.6.5. Cabal uses the frozen index state
 2026-12-29T03:05:38Z. No external network or real keys during verification.
 
-Before entering the isolated build environment, prepare the inventory tool
+Before entering the isolated build environment, prepare the inventory and documentation tools
 in the Demo’s verification-only Stack plan.
 
 ```sh
-stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory
+stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory haddock-bundles http-types
 ```
 
 Use these 0.1.0.0 source archives. Verify the SHA-256 values independently.
@@ -145,7 +145,7 @@ unshare -Urn bash scripts/replay.sh "$API" "$CLIENT" "$DEMO" "$DIGEST"
 Omit the outer unshare only inside an already isolated build namespace
 with only loopback and no external routes. The script verifies this,
 checks the digests before extraction, and prints its private evidence directory.
-Use GNU tar, gzip, gcc, bash, util-linux, iproute2, OpenSSL and Python 3.
+Use GNU tar, gzip, gcc, bash, util-linux, iproute2, OpenSSL, cmark-gfm and Python 3.
 The pinned Client launcher creates fresh network and mount namespaces,
 verifies loopback and routes and mounts files-only resolution and synthetic
 trust. It refuses to proceed on isolation failure. Where host sockets are
@@ -181,7 +181,7 @@ a broken sibling anchor to fail. To recheck the restored copies from the
 extracted Demo root, set REPLAY to the absolute evidence directory and run
 
 ```sh
-python3 -I scripts/docs.py "$REPLAY/unpacked/alpaca-trading-demo-0.1.0.0-docs" \
+bash scripts/check-docs.sh "$REPLAY/unpacked/alpaca-trading-demo-0.1.0.0-docs" \
   "$REPLAY/unpacked/alpaca-trading-demo-0.1.0.0/alpaca-trading-demo"
 ```
 
