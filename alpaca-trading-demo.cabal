@@ -26,6 +26,7 @@ extra-source-files:
     stack.yaml.lock
     stack-source-checks.yaml
     stack-source-checks.yaml.lock
+    .python-guard.jsonl
     scripts/Inventory.hs
     scripts/Documentation.hs
     cabal.project
@@ -44,6 +45,7 @@ extra-doc-files:
     examples/offline-consumer/offline-consumer.cabal
     examples/offline-consumer/app/Main.hs
     scripts/check-docs.sh
+    scripts/check-python.sh
     scripts/check-source.sh
     scripts/docs.sh
     scripts/install.sh
