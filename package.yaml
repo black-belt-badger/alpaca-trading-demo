@@ -38,7 +38,8 @@ extra-doc-files:
 - examples/offline-consumer/offline-consumer.cabal
 - examples/offline-consumer/app/Main.hs
 - scripts/*.sh
-- test/*.py
+- test/Offline.hs
+- test/peer.py
 dependencies:
 - base >= 4.20 && < 4.21
 - alpaca-trading-api >= 0.1.0.0 && < 0.2
