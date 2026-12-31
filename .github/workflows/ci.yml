@@ -35,6 +35,8 @@ jobs:
           mkdir ../alpaca-trading-client
           tar xzf "$client" --strip-components=1 -C ../alpaca-trading-client
           cabal sdist --ignore-project --output-directory="$RUNNER_TEMP"
+      - name: Install the Markdown renderer
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmark-gfm
       - name: Prepare locked dependencies
         run: |
           cabal update --ignore-project
@@ -43,11 +45,11 @@ jobs:
           stack --system-ghc --no-install-ghc --lock-file=error-on-write build --test --only-dependencies
           echo 'offline: False' > cabal.project.local
           cabal build all --only-dependencies --enable-tests
-          stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory
+          stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory haddock-bundles http-types
       - name: Replay all three source archives with isolated synthetic peers
         run: |
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=08772d948ba3b15744826fc8f474d17c94c9a1d15bdd60759a0c28a37433d5a1
+          digest=cfc6978269259e067e4d1094ba279c2db6f539d7a1d88daea01024199d14c2b5
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"

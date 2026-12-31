@@ -12,7 +12,7 @@ cp -R "dist/doc/html/$docs" "$out/"
 cp -R LICENSE app src "$out/$docs/"
 cp LICENSE "$stack/$pkg/"
 cp test/{Main.hs,sentinel.c} "$out/$docs/test/"
-python3 -I scripts/docs.py --stage "$out/$docs" "$stack/$pkg/$exe"
+bash scripts/check-docs.sh --stage "$out/$docs" "$stack/$pkg/$exe"
 
 mkdir "$out/unpacked"
 archive() {
@@ -30,7 +30,7 @@ archive "$stack" "$pkg" stack-docs
 # Restore the installed sibling layout without redistributing dependency docs.
 ln -s "$stack"/{alpaca-trading-api-*,alpaca-trading-client-*,base-*,bytestring-*,mtl-*} "$out/unpacked/"
 check() {
-    python3 -I scripts/docs.py "$out/unpacked/$docs" "$out/unpacked/$pkg/$exe"
+    bash scripts/check-docs.sh "$out/unpacked/$docs" "$out/unpacked/$pkg/$exe"
 }
 check
 for dir in "$docs" "$pkg"; do

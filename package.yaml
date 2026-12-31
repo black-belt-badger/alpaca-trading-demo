@@ -21,6 +21,7 @@ extra-source-files:
 - stack-source-checks.yaml
 - stack-source-checks.yaml.lock
 - scripts/Inventory.hs
+- scripts/Documentation.hs
 - cabal.project
 - cabal.project.freeze
 - test/sentinel.c
@@ -37,7 +38,6 @@ extra-doc-files:
 - examples/offline-consumer/offline-consumer.cabal
 - examples/offline-consumer/app/Main.hs
 - scripts/*.sh
-- scripts/*.py
 - test/*.py
 dependencies:
 - base >= 4.20 && < 4.21
