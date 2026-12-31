@@ -28,7 +28,7 @@ Run bash scripts/check-source.sh in a clean root to check it.
 
 ```
 80c099a95673f012af2efb8b566ff496ee5a3c5fd7a6015e3a59f365b2c3815d  CHANGELOG.md
-40f20dd04eae6ec1b4d47df739ec15cad8b1f6ea5e01350c3e083c6a6306183e  GUIDE.md
+1cc755def7464a421a239b3a794abd7a064a6aa385a7b10a8ff91420d866ce7e  GUIDE.md
 f4cdd6f91a7c824d17f86df0009df2f1d31fb073404b8ae7c2939740c56daef8  LICENSE
 f0be3e1d46f59180769f14a8feb5bd36823a7fef764deb325433e9df4fcaf8a5  README.md
 a1b01e4b8557999faac3036a549ad1f5dc28443af8251ca7c6ab02077aca8437  alpaca-trading-demo.cabal

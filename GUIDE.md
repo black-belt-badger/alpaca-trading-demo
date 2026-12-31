@@ -107,6 +107,13 @@ Hpack 0.39.6 and cabal-install 3.16.1.0. Prepare the locked caches first,
 including tests. Both builds use tls 2.6.5. Cabal uses the frozen index state
 2026-12-29T03:05:38Z. No external network or real keys during verification.
 
+Before entering the isolated build environment, prepare the inventory tool
+in the Demo’s verification-only Stack plan.
+
+```sh
+stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory
+```
+
 Use these 0.1.0.0 source archives. Verify the SHA-256 values independently.
 
 | Package | SHA-256 |
