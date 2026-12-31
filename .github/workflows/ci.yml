@@ -51,5 +51,5 @@ jobs:
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=cfc6978269259e067e4d1094ba279c2db6f539d7a1d88daea01024199d14c2b5
+          digest=fd66e6f34bdedb8de300cde2a6a334038797a8ca89961c3d529502c71aeec0f1
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"

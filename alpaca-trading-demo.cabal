@@ -50,7 +50,7 @@ extra-doc-files:
     scripts/negative.sh
     scripts/order-update-replay.sh
     scripts/replay.sh
-    test/offline.py
+    test/Offline.hs
     test/peer.py
 
 source-repository head

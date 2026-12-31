@@ -34,7 +34,9 @@ cmp offline.txt "$out/demo.txt"
 sha256sum "$binary" "$out/demo.txt" "$out/consumer/bin/offline-consumer" >"$out/installed.sha256"
 cat "$out/installed.sha256"
 gcc -shared -fPIC test/sentinel.c -ldl -o "$out/guard.so"
-python3 -I test/offline.py "$binary" "$PWD/offline.txt" "$out/guard.so"
+ghc -v0 -Wall -Werror -threaded -optc-D_GNU_SOURCE -outputdir "$out/offline-check-build" \
+    -o "$out/offline-check" test/Offline.hs
+"$out/offline-check" "$binary" "$PWD/offline.txt" "$out/guard.so"
 # Reuse only the pinned isolation launcher. No changes to the caller or Client.
 mkdir -p "$out/peer/test"
 cp -R ../alpaca-trading-client/scripts "$out/peer/"
