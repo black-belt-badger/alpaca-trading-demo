@@ -11,6 +11,10 @@ Run `alpaca-trading-demo` with no arguments. The installed executable builds
 nine typed reads, checks synthetic responses and prints the transcript in
 [offline.txt](offline.txt). It needs no credentials, files or connection.
 
+The unreleased candidate also rehearses a paper order from submission through
+cancellation with a synthetic TLS peer. See the [isolated build instructions](GUIDE.md)
+and [expected result](paper-lifecycle.txt). This mode is disabled by default.
+
 Read [GUIDE.md](GUIDE.md) for the walkthrough and build instructions. To use the
 same packages in another application, see the standalone caller in
 [examples/offline-consumer/app/Main.hs](examples/offline-consumer/app/Main.hs) and its pure examples in

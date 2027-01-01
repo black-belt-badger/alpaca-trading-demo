@@ -34,6 +34,7 @@ extra-doc-files:
 - offline.txt
 - order-update-replay.txt
 - stream-recovery.txt
+- paper-lifecycle.txt
 - examples/offline-consumer/src/Walkthrough.hs
 - examples/offline-consumer/LICENSE
 - examples/offline-consumer/package.yaml
@@ -62,6 +63,15 @@ executables:
     when:
     - condition: flag(offline-replay)
       cpp-options: -DOFFLINE_REPLAY
+    - condition: flag(paper-lifecycle)
+      cpp-options: -DPAPER_LIFECYCLE
+      source-dirs: lifecycle
+      other-modules: [Lifecycle, Peer]
+      dependencies:
+      - async >= 2.2.5 && < 2.3
+      - network >= 3.2.14 && < 3.3
+      - tls == 2.6.5
+      - websockets == 0.13.0.0
 tests:
   protocol:
     main: Main.hs
@@ -72,5 +82,9 @@ tests:
 flags:
   offline-replay:
     description: Enable synthetic order-update replay with the local sibling Client
+    manual: true
+    default: false
+  paper-lifecycle:
+    description: Rehearse a synthetic order in an isolated Linux namespace with the candidate Client
     manual: true
     default: false

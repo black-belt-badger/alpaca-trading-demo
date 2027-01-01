@@ -1,0 +1,6 @@
+Synthetic paper order | 10 FIXTURE-A at 1000 cents | new
+Original replaced with 0 filled | successor at 1125 cents
+Stream partial 2 | disconnect | resubscribe | REST cumulative 3 | execution history incomplete
+Before cancel | open 7 shares | limit exposure 7875 cents
+Successor canceled | cumulative 4 | unfilled 6
+Open orders 0 | outstanding limit exposure 0 cents | position +4 shares at 975 cents average

@@ -28,9 +28,9 @@ export GHC_ENVIRONMENT=- TMPDIR="$scratch"
 offline: True
 active-repositories: hackage.haskell.org:merge
 package alpaca-trading-client
-  flags: +offline-replay
+  flags: +offline-replay +paper-stream +paper-submit
 package alpaca-trading-demo
-  flags: +offline-replay
+  flags: +offline-replay +paper-lifecycle
 PROJECT
 } >"$out/cabal.project"
 cp "$demo/cabal.project.freeze" "$out/"
@@ -45,7 +45,9 @@ mkdir "$out/empty"
     ../installed/bin/alpaca-trading-demo >"$out/default.txt"
     ../installed/bin/alpaca-trading-demo --offline-order-update-replay >"$out/replay.txt"
     ../installed/bin/alpaca-trading-demo --offline-stream-recovery >"$out/recovery.txt"
-    for mode in --offline-stream-recovery --offline-order-update-replay; do
+    if ../installed/bin/alpaca-trading-demo --offline-paper-lifecycle >"$out/refused.txt"; then exit 1; fi
+    test ! -s "$out/refused.txt"
+    for mode in --offline-paper-lifecycle --offline-stream-recovery --offline-order-update-replay; do
       if ../installed/bin/alpaca-trading-demo "$mode" https://example.invalid >"$out/rejected.txt"; then
         echo "accepted an unexpected origin argument"
         exit 1
@@ -64,9 +66,16 @@ cmp "$demo/order-update-replay.txt" "$out/replay.txt"
 env -i PATH=/usr/bin:/bin unshare -Urnm --propagation private \
     sh "$client/test/namespace.sh" "$out/installed/bin/alpaca-trading-demo" \
     "$demo/test/peer.py" "$(readlink /proc/self/ns/net)" "$(readlink /proc/self/ns/mnt)" transport
+install -m 755 "$demo/scripts/lifecycle-peer.sh" "$out/lifecycle-peer"
+env -i PATH=/usr/bin:/bin DEMO_BIN="$out/installed/bin/alpaca-trading-demo" \
+    LIFECYCLE_OUTPUT="$out/lifecycle.txt" unshare -Urnm --propagation private \
+    sh "$client/test/namespace.sh" "$out/lifecycle-peer" unused \
+    "$(readlink /proc/self/ns/net)" "$(readlink /proc/self/ns/mnt)" ordinary
+cmp "$demo/paper-lifecycle.txt" "$out/lifecycle.txt"
+cat "$out/lifecycle.txt"
 (
     cd "$out"
-    sha256sum installed/bin/alpaca-trading-demo default.txt replay.txt recovery.txt rejected.txt >installed.sha256
+    sha256sum installed/bin/alpaca-trading-demo default.txt replay.txt recovery.txt lifecycle.txt refused.txt rejected.txt >installed.sha256
     sha256sum -c installed.sha256
 )
 echo "PASS combined tests and installed transcripts"

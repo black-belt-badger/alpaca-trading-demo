@@ -40,6 +40,7 @@ extra-doc-files:
     offline.txt
     order-update-replay.txt
     stream-recovery.txt
+    paper-lifecycle.txt
     examples/offline-consumer/src/Walkthrough.hs
     examples/offline-consumer/LICENSE
     examples/offline-consumer/package.yaml
@@ -50,6 +51,7 @@ extra-doc-files:
     scripts/check-source.sh
     scripts/docs.sh
     scripts/install.sh
+    scripts/lifecycle-peer.sh
     scripts/negative.sh
     scripts/order-update-replay.sh
     scripts/replay.sh
@@ -62,6 +64,11 @@ source-repository head
 
 flag offline-replay
   description: Enable synthetic order-update replay with the local sibling Client
+  manual: True
+  default: False
+
+flag paper-lifecycle
+  description: Rehearse a synthetic order in an isolated Linux namespace with the candidate Client
   manual: True
   default: False
 
@@ -91,6 +98,18 @@ executable alpaca-trading-demo
   default-language: Haskell2010
   if flag(offline-replay)
     cpp-options: -DOFFLINE_REPLAY
+  if flag(paper-lifecycle)
+    other-modules:
+        Lifecycle
+        Peer
+    hs-source-dirs:
+        lifecycle
+    cpp-options: -DPAPER_LIFECYCLE
+    build-depends:
+        async >=2.2.5 && <2.3
+      , network >=3.2.14 && <3.3
+      , tls ==2.6.5
+      , websockets ==0.13.0.0
 
 test-suite protocol
   type: exitcode-stdio-1.0

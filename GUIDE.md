@@ -83,6 +83,31 @@ drops before the last execution. After resubscribing, a second GET reports
 incomplete. Compare the [expected transcript](stream-recovery.txt).
 This mode requires a loopback-only namespace and takes no credentials.
 
+### Rehearse a complete paper order
+
+The same script enables the candidate Client's `paper-submit` and
+`paper-stream` flags and the Demo's `paper-lifecycle` flag. It installs
+the executable and runs `--offline-paper-lifecycle` from an empty directory.
+Use the script above. A standalone invocation without its isolated host
+mapping and ephemeral certificate setup fails. The script starts a fresh
+loopback-only Linux network and private mounts. The peer checks the paper
+hostname, synthetic credentials, two stream subscriptions and all ten
+HTTPS requests in order (one POST, one PATCH, seven GETs and one DELETE).
+
+The example buys up to ten shares. Replacement requires an unfilled
+original, so the first partial fill belongs to the successor. The stream
+reports two shares before disconnecting. After resubscribing, REST shows
+three. A second read checks the successor and its lineage before cancel.
+Seven shares are still open at an 11.25 limit. The DELETE acknowledgement
+leaves cancellation pending. A fourth share fills before the final GET
+confirms cancellation. Six shares never filled. The position remains
+four shares even though both orders are closed.
+
+Compare the [installed result](paper-lifecycle.txt). This is one scripted
+history, with no provider access or claim of complete execution history.
+The default build leaves this command disabled.
+
+
 ## Install from source archives
 
 This independent project is not affiliated with or endorsed by Alpaca.

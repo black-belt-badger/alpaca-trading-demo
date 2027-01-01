@@ -3,6 +3,9 @@
 module Main (main) where
 
 import Check (paperCheck)
+#ifdef PAPER_LIFECYCLE
+import qualified Lifecycle
+#endif
 #ifdef OFFLINE_REPLAY
 import Alpaca.Trading.Paper.Offline (Recovery(..), recoverOrder, replayOrderUpdates)
 import qualified Data.Text as Text
@@ -51,6 +54,9 @@ run = do
       B.putStr (renderRecovery recovery)
       pure True
     ["--offline-order-update-replay"] -> replayOrderUpdates >>= B.putStr >> pure True
+#endif
+#ifdef PAPER_LIFECYCLE
+    ["--offline-paper-lifecycle"] -> Lifecycle.rehearse >>= B.putStr >> pure True
 #endif
     ["--paper-read-check"] -> do
       -- Keep the process alarm armed through validation, output and exit.
