@@ -59,27 +59,32 @@ jobs:
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=17de7ba3b62c15f2eb2c6bf71ebff28249d81374491c48411cd077f935c370d7
+          digest=b3e76850be76ab717a7839e722b0496bf19d7489265a0d56a8517c30ddf88a3c
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"
-      - name: Install and verify scripted recovery with pinned Trading sources
+      - name: Verify the installed lifecycle from three pinned archives
         run: |
           root="$RUNNER_TEMP/stream"
           mkdir -p "$root"/alpaca-trading-{api,client,demo} "$root/out" "$root/tmp"
           fetch_source() {
-            local package=$1 revision=$2
+            local package=$1 revision=$2 digest=$3
+            mkdir "$root/src-$package"
             curl -fsSL --retry 3 "https://codeload.github.com/black-belt-badger/$package/tar.gz/$revision" |
-              tar xz --strip-components=1 -C "$root/$package"
+              tar xz --strip-components=1 -C "$root/src-$package"
+            (cd "$root/src-$package" && cabal sdist --ignore-project --output-directory="$root")
+            local archive="$root/$package-0.1.0.0.tar.gz"
+            echo "$digest  $archive" | sha256sum -c -
+            tar xzf "$archive" --strip-components=1 -C "$root/$package"
           }
-          fetch_source alpaca-trading-api edd6887a5afb33016678713372e2be4d5bf21612
-          fetch_source alpaca-trading-client 91aac1abeb44af49568a248bb8633b10859e8e83
+          fetch_source alpaca-trading-api b037a2ca8b1845ccba4c935ead637dfae77c1996 e6aba068cf7798165470da261f9801f915586157d16175683f590fc37d19b37e
+          fetch_source alpaca-trading-client 340d5b23b0760b9553b7dd19a2bbfb40ccc77915 7919624dd7b82a7103454f1b5229e2403d8bac2bad60d738bd96ed96ca6e924e
           tar xzf "$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz" --strip-components=1 -C "$root/alpaca-trading-demo"
           cd "$root/alpaca-trading-demo"
           cat > cabal.project.local <<'PROJECT'
           offline: False
           package alpaca-trading-client
-            flags: +offline-replay
+            flags: +offline-replay +paper-stream +paper-submit
           package alpaca-trading-demo
-            flags: +offline-replay
+            flags: +offline-replay +paper-lifecycle
           PROJECT
           cabal build all --only-dependencies --enable-tests
           TMPDIR="$root/tmp" unshare -Urn bash scripts/order-update-replay.sh "$root/out"
