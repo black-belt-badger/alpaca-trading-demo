@@ -59,9 +59,9 @@ jobs:
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=ba5e3a41e927be134e8572958c952c4eb9eee82b24785cfcc5d403bf3dec6c09
+          digest=9f017b901efc6ef0b9a08ecb0dc04519d2be2ec6a5188f156aee117b5b61d3cb
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"
-      - name: Verify the installed lifecycle from three pinned archives
+      - name: Verify installed clock and lifecycle examples from three pinned archives
         run: |
           root="$RUNNER_TEMP/stream"
           mkdir -p "$root"/alpaca-trading-{api,client,demo} "$root/out" "$root/tmp"
@@ -75,16 +75,19 @@ jobs:
             echo "$digest  $archive" | sha256sum -c -
             tar xzf "$archive" --strip-components=1 -C "$root/$package"
           }
-          fetch_source alpaca-trading-api b037a2ca8b1845ccba4c935ead637dfae77c1996 e6aba068cf7798165470da261f9801f915586157d16175683f590fc37d19b37e
-          fetch_source alpaca-trading-client 340d5b23b0760b9553b7dd19a2bbfb40ccc77915 7919624dd7b82a7103454f1b5229e2403d8bac2bad60d738bd96ed96ca6e924e
+          fetch_source alpaca-trading-api 83ab0a9f2124b3ebcea3b63f8ec0f1dd2c883c1f af81f820ea4f72cbc6dfbe4c233dd3ca40d65ebda9d5fe5cb7a510d1749660ca
+          fetch_source alpaca-trading-client 080de1450e3e5449489f251e0eaa3b52e7226b7a 6331134b4ac183913ea7ddadfc28888280031a6540ebbb7c5a229d28487c148f
           tar xzf "$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz" --strip-components=1 -C "$root/alpaca-trading-demo"
+          (cd "$root/alpaca-trading-client"
+           stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins interactive-process)
           cd "$root/alpaca-trading-demo"
           cat > cabal.project.local <<'PROJECT'
           offline: False
           package alpaca-trading-client
-            flags: +offline-replay +paper-stream +paper-submit
+            flags: +market-clock +offline-replay +paper-stream +paper-submit
           package alpaca-trading-demo
-            flags: +offline-replay +paper-lifecycle
+            flags: +market-clock +offline-replay +paper-lifecycle
           PROJECT
           cabal build all --only-dependencies --enable-tests
+          export RELEASED_TRADING_CLIENT_ARCHIVE="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           TMPDIR="$root/tmp" unshare -Urn bash scripts/order-update-replay.sh "$root/out"

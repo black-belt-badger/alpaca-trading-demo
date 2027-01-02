@@ -53,6 +53,10 @@ storage outside all three sources. Set OUT and TMPDIR to those absolute
 paths, export TMPDIR and run from the Demo source root.
 
 ```sh
+# Prepare the candidate Client supervisor dependency before disconnecting.
+(cd ../alpaca-trading-client && stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins interactive-process)
+# Set RELEASED_TRADING_CLIENT_ARCHIVE if the published 0.1.0.0 Client
+# archive is outside the default Cabal package cache.
 unshare -Urn bash scripts/order-update-replay.sh "$OUT"
 "$OUT/installed/bin/alpaca-trading-demo" --offline-order-update-replay
 ```
@@ -314,3 +318,7 @@ at that time. The default walkthrough and automated checks use synthetic
 data. Paper simulation cannot predict fills, liquidity or live performance.
 The check is limited to the paper GETs listed above. Never create data to
 fill a coverage gap.
+
+## Multi-market clock walkthrough
+
+Enable `market-clock` on both the candidate Client and Demo, using the API and Client revisions pinned in CI. The offline verification script runs the installed executable with `--offline-market-clock` inside the isolated local TLS fixture. It reads two venues at one observation time, then prints their session phases and next close in provider response order. The peer checks the single GET against the expected wire target. The walkthrough uses invented credentials and requires the isolated fixture environment.

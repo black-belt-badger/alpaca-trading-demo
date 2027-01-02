@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Add the opt-in installed multi-market clock demonstration.
+
 Add an explicit offline order-update replay to the combined candidate build.
 Rehearse submission, replacement, a stream gap, REST recovery and cancellation
 through the installed Demo in a loopback-only network.

@@ -1,45 +1,18 @@
 -- | Independent wire expectations adapted from the Client's synthetic TLS tests.
 module Peer (withPaperPeer) where
 
-import Control.Concurrent.Async (concurrently)
-import Control.Exception (bracket)
-import Control.Monad (unless)
+import PaperPeer
 import qualified Data.ByteString.Char8 as B
 import qualified Data.ByteString.Lazy as L
 import Data.Text (Text)
 import Data.Text.Encoding (encodeUtf8)
-import qualified Network.Socket as S
 import qualified Network.TLS as TLS
 import qualified Network.WebSockets as WS
 import Network.WebSockets.Stream (makeStream)
-import System.Timeout (timeout)
 
-checkIsolation :: IO ()
-checkIsolation = do
-  devices <- drop 2 . lines <$> readFile "/proc/net/dev"
-  check "loopback only" (map (take 1 . words) devices == [["lo:"]])
-  readFile "/etc/hosts" >>= check "synthetic origin" . (== "127.0.0.1 paper-api.alpaca.markets\n")
-  readFile "/etc/nsswitch.conf" >>= check "files only" . (== "hosts: files\n")
-  ca <- B.readFile "../bundle"
-  trusted <- B.readFile "/etc/ssl/certs/ca-certificates.crt"
-  check "fixture trust" (not (B.null ca) && trusted == ca)
-
-check :: String -> Bool -> IO ()
-check label ok = unless ok (fail label)
-
-host, auth, ack :: B.ByteString
-host = "paper-api.alpaca.markets"
+auth, ack :: B.ByteString
 auth = "{\"stream\":\"authorization\",\"data\":{\"action\":\"authenticate\",\"status\":\"authorized\"}}"
 ack = "{\"stream\":\"listening\",\"data\":{\"streams\":[\"trade_updates\"]}}"
-type Peer = (TLS.Context -> IO ()) -> IO ()
-
-serve :: S.Socket -> TLS.ServerParams -> Peer
-serve listener params action = bracket (fst <$> S.accept listener) S.close $ \socket -> do
-  ctx <- TLS.contextNew socket params
-  TLS.handshake ctx
-  TLS.getClientSNI ctx >>= check "paper SNI" . (== Just (B.unpack host))
-  action ctx
-
 subscribe :: Peer -> B.ByteString -> (WS.Connection -> IO ()) -> IO ()
 subscribe peer reply action = peer $ \ctx -> do
   let readBlock = do
@@ -79,20 +52,6 @@ submitBody = "{\"symbol\":\"FIXTURE-A\",\"qty\":\"10\",\"limit_price\":\"10.00\"
 post :: B.ByteString
 post = "POST /v2/orders" <> common <> "Content-Type: application/json\r\nContent-Length: " <>
   B.pack (show (B.length submitBody)) <> "\r\n\r\n" <> submitBody
-common :: B.ByteString
-common = " HTTP/1.1\r\nHost: paper-api.alpaca.markets\r\nConnection: close\r\nAccept-Encoding: identity\r\n" <>
-  "APCA-API-KEY-ID: fixture-key\r\nAPCA-API-SECRET-KEY: fixture-secret\r\n"
-
-expect :: TLS.Context -> B.ByteString -> IO ()
-expect ctx wanted = unless (B.null wanted) $ do
-  bytes <- TLS.recvData ctx
-  check "unexpected paper request" (not (B.null bytes) && bytes `B.isPrefixOf` wanted)
-  expect ctx (B.drop (B.length bytes) wanted)
-
-respond :: B.ByteString -> B.ByteString -> B.ByteString
-respond code payload = "HTTP/1.1 " <> code <> " Fixture\r\nContent-Length: " <>
-  B.pack (show (B.length payload)) <> "\r\n\r\n" <> payload
-
 -- The first socket closes without a close frame. While the second is open
 -- the Client must read the cumulative order over a separate HTTPS connection.
 script :: Peer -> IO ()
@@ -123,16 +82,4 @@ script peer = do
   get newId (snapshot True "canceled" "4" "08")
 
 withPaperPeer :: IO a -> IO a
-withPaperPeer client = do
-  checkIsolation
-  credential <- TLS.credentialLoadX509 "../leaf" "../leaf.key" >>= either fail pure
-  let defaults = TLS.defaultParamsServer
-      params = defaults{TLS.serverShared=(TLS.serverShared defaults){TLS.sharedCredentials=TLS.Credentials [credential]}}
-  bracket (S.socket S.AF_INET S.Stream S.defaultProtocol) S.close $ \listener -> do
-    S.bind listener (S.SockAddrInet 443 (S.tupleToHostAddress (127,0,0,1)))
-    S.listen listener 8
-    (result,()) <- concurrently client (script (serve listener params))
-    extra <- timeout 50000 (S.accept listener)
-    case extra of
-      Nothing -> pure result
-      Just (sock,_) -> S.close sock >> fail "extra connection"
+withPaperPeer = withPeer script
