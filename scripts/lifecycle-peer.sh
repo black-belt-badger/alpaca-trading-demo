@@ -17,11 +17,13 @@ if test "$mode" = --offline-market-clock; then
     timeout -k 2 45 env -i PATH=/usr/bin:/bin "$DEMO_BIN" "$mode" 3>&- >deadline.out 2>deadline.err || status=$?
     test "$status" -eq 1
     test $(( $(date +%s) - start )) -ge 28
-    test ! -s deadline.out && test ! -s deadline.err
+    test ! -s deadline.out
+    test ! -s deadline.err
     status=0
     timeout --preserve-status -s INT -k 2 1 env -i PATH=/usr/bin:/bin "$DEMO_BIN" "$mode" 3>&- >interrupt.out 2>interrupt.err || status=$?
     test "$status" -eq 130
-    test ! -s interrupt.out && test ! -s interrupt.err
+    test ! -s interrupt.out
+    test ! -s interrupt.err
     exec 3>&-
     echo "PASS installed clock deadline and SIGINT during fixture I/O"
 fi

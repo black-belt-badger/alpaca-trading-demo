@@ -59,7 +59,7 @@ jobs:
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=6585692516870e4a8062a773bd2dc58ba2b829d02c0aa05d56dc0b5b1d266e07
+          digest=9f017b901efc6ef0b9a08ecb0dc04519d2be2ec6a5188f156aee117b5b61d3cb
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"
       - name: Verify installed clock and lifecycle examples from three pinned archives
         run: |
