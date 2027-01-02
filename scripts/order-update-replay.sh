@@ -66,9 +66,13 @@ cmp "$demo/order-update-replay.txt" "$out/replay.txt"
 # against the same isolated synthetic TLS peer as the public package replay.
 # The Client's ordinary-peer phase runs its own Haskell test executable.
 # The installed Demo has a separate TLS oracle in the transport phase.
+# The released Demo transport oracle uses the released Client namespace protocol.
+archive=${RELEASED_TRADING_CLIENT_ARCHIVE:-"$HOME/.cabal/packages/hackage.haskell.org/alpaca-trading-client/0.1.0.0/alpaca-trading-client-0.1.0.0.tar.gz"}
+printf '%s  %s\n' d39e9545ed8c0d4dafeee15b6d392799847064718838509ee90f308785b8425d "$archive" | sha256sum -c -
+tar xOzf "$archive" alpaca-trading-client-0.1.0.0/test/namespace.sh >"$out/released-namespace.sh"
 env -i PATH=/usr/bin:/bin unshare -Urnm --propagation private \
-    sh "$client/test/namespace.sh" "$out/installed/bin/alpaca-trading-demo" \
-    "$demo/test/peer.py" "$(readlink /proc/self/ns/net)" "$(readlink /proc/self/ns/mnt)" transport
+    sh "$out/released-namespace.sh" "$out/installed/bin/alpaca-trading-demo" \
+    "$demo/test/peer.py" "$(readlink /proc/self/ns/net)" "$(readlink /proc/self/ns/mnt)"
 install -m 755 "$demo/scripts/lifecycle-peer.sh" "$out/lifecycle-peer"
 env -i PATH=/usr/bin:/bin DEMO_BIN="$out/installed/bin/alpaca-trading-demo" \
     LIFECYCLE_OUTPUT="$out/lifecycle.txt" unshare -Urnm --propagation private \

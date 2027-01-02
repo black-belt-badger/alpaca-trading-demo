@@ -87,4 +87,5 @@ jobs:
             flags: +offline-replay +paper-lifecycle
           PROJECT
           cabal build all --only-dependencies --enable-tests
+          export RELEASED_TRADING_CLIENT_ARCHIVE="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           TMPDIR="$root/tmp" unshare -Urn bash scripts/order-update-replay.sh "$root/out"
