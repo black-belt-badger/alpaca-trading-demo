@@ -37,8 +37,10 @@ gcc -shared -fPIC test/sentinel.c -ldl -o "$out/guard.so"
 ghc -v0 -Wall -Werror -threaded -optc-D_GNU_SOURCE -outputdir "$out/offline-check-build" \
     -o "$out/offline-check" test/Offline.hs
 "$out/offline-check" "$binary" "$PWD/offline.txt" "$out/guard.so"
-# Reuse only the pinned isolation launcher. No changes to the caller or Client.
+# Keep the pinned namespace launcher and include the supervisor in the guest.
+bash scripts/build-paper-supervisor.sh "$binary" "$out/supervisor-build"
 mkdir -p "$out/peer/test"
 cp -R ../alpaca-trading-client/scripts "$out/peer/"
 cp test/peer.py ../alpaca-trading-client/test/namespace.sh "$out/peer/test/"
+patch --batch --forward --fuzz=0 "$out/peer/scripts/guest.sh" scripts/paper-guest.patch
 (cd "$out/peer"; bash scripts/isolated.sh "$binary")

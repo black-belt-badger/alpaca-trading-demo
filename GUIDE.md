@@ -187,7 +187,7 @@ unshare -Urn bash scripts/replay.sh "$API" "$CLIENT" "$DEMO" "$DIGEST"
 Omit the outer unshare only inside an already isolated build namespace
 with only loopback and no external routes. The script verifies this,
 checks the digests before extraction, and prints its private evidence directory.
-Use GNU tar, gzip, gcc, bash, util-linux, iproute2, OpenSSL, cmark-gfm and Python 3.
+Use GNU tar, gzip, gcc, bash, patch, util-linux, iproute2, OpenSSL, cmark-gfm and Python 3.
 The pinned Client launcher creates fresh network and mount namespaces,
 verifies loopback and routes and mounts files-only resolution and synthetic
 trust. It refuses to proceed on isolation failure. Where host sockets are
@@ -198,10 +198,13 @@ adapter. Never run [the peer](test/peer.py) directly.
 
 The Python guard checks the Git index and fresh Cabal and Stack source
 distributions against `.python-guard.jsonl`. The retained peer supplies
-independent loopback interoperability evidence. Both `scripts/install.sh`
-and `scripts/order-update-replay.sh` copy it into a scratch directory and hand
-off to the pinned Client's `scripts/isolated.sh`. The Client's
-`test/namespace.sh` invokes the peer in both the host namespace and the guest.
+independent loopback interoperability evidence. The paper checks use the
+pinned Client namespace launcher. Both installed replay scripts build a
+Haskell supervisor from the verification-only Stack plan. Prepare
+`interactive-process` from that plan before entering the offline namespace.
+Piped checks go through the supervisor. Full-device, closed-pipe and
+blocked-output checks launch the installed Demo directly. The guest launcher
+stages the same supervisor beside the Demo in its initramfs.
 The guard inventories the Demo's peer and package declarations. CI verifies
 the Client release archive digest before using its launchers. Review the
 baseline when the peer or either replay caller changes.
