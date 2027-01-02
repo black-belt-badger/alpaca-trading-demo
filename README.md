@@ -37,3 +37,5 @@ or account permissions are granted.
 [Walkthrough documentation][walk]
 
 [walk]: https://hackage.haskell.org/package/alpaca-trading-demo-0.1.0.0/docs/alpaca-trading-demo/Walkthrough.html
+
+The [multi-market clock walkthrough](market-clock.txt) uses the candidate API and Client to read two synthetic market sessions over local HTTPS. See the [build guide](GUIDE.md).

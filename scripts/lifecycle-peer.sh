@@ -4,4 +4,4 @@ set -eu
 test "$1" = ordinary-peer
 mkdir empty
 cd empty
-exec env -i PATH=/usr/bin:/bin "$DEMO_BIN" --offline-paper-lifecycle >"$LIFECYCLE_OUTPUT"
+exec env -i PATH=/usr/bin:/bin "$DEMO_BIN" "${DEMO_MODE:---offline-paper-lifecycle}" >"$LIFECYCLE_OUTPUT"

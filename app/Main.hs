@@ -3,6 +3,9 @@
 module Main (main) where
 
 import Check (paperCheck)
+#ifdef MARKET_CLOCK
+import qualified MarketClockDemo
+#endif
 #ifdef PAPER_LIFECYCLE
 import qualified Lifecycle
 #endif
@@ -57,6 +60,9 @@ run = do
 #endif
 #ifdef PAPER_LIFECYCLE
     ["--offline-paper-lifecycle"] -> Lifecycle.rehearse >>= B.putStr >> pure True
+#endif
+#ifdef MARKET_CLOCK
+    ["--offline-market-clock"] -> MarketClockDemo.rehearse >>= B.putStr >> pure True
 #endif
     ["--paper-read-check"] -> do
       -- Keep the process alarm armed through validation, output and exit.

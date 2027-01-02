@@ -314,3 +314,7 @@ at that time. The default walkthrough and automated checks use synthetic
 data. Paper simulation cannot predict fills, liquidity or live performance.
 The check is limited to the paper GETs listed above. Never create data to
 fill a coverage gap.
+
+## Multi-market clock walkthrough
+
+Enable `market-clock` on both the candidate Client and Demo, using the API and Client revisions pinned in CI. The offline verification script runs the installed executable with `--offline-market-clock` inside the isolated local TLS fixture. It reads two venues at one observation time, then prints their session phases and next close in provider response order. The peer checks the single GET against the expected wire target. The walkthrough uses invented credentials and requires the isolated fixture environment.
