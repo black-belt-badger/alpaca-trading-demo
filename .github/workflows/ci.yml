@@ -59,7 +59,7 @@ jobs:
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=01bfcd36d321b6dda9027ba013560e704c58ff85b8f3b3237b660f4d461c7449
+          digest=762ad019e9ab5e00447f0917e7462a04e64607d54e2d7283ca1dd045388baf5f
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"
       - name: Verify installed clock and lifecycle examples from three pinned archives
         run: |
@@ -76,8 +76,10 @@ jobs:
             tar xzf "$archive" --strip-components=1 -C "$root/$package"
           }
           fetch_source alpaca-trading-api 83ab0a9f2124b3ebcea3b63f8ec0f1dd2c883c1f af81f820ea4f72cbc6dfbe4c233dd3ca40d65ebda9d5fe5cb7a510d1749660ca
-          fetch_source alpaca-trading-client e6fe5a02e5cf91c2e722a622b350560769b62603 5df1976a48608fd6dfb0bea305552cd0abe01579b5f60b8282f329bb92b644e9
+          fetch_source alpaca-trading-client 73db8267fe6fcc38a79a2c6393512d89bae36921 5df1976a48608fd6dfb0bea305552cd0abe01579b5f60b8282f329bb92b644e9
           tar xzf "$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz" --strip-components=1 -C "$root/alpaca-trading-demo"
+          (cd "$root/alpaca-trading-client"
+           stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins interactive-process)
           cd "$root/alpaca-trading-demo"
           cat > cabal.project.local <<'PROJECT'
           offline: False

@@ -35,6 +35,9 @@ PROJECT
 } >"$out/cabal.project"
 cp "$demo/cabal.project.freeze" "$out/"
 inputs=(--project-dir="$out" --builddir="$out/build" --offline)
+# Use the prepared supervisor for the Client contracts in the disconnected build.
+export PAPER_TEST_SUPERVISOR="$out/client-supervisor"
+(cd "$client"; bash scripts/isolated.sh --build-supervisor "$PAPER_TEST_SUPERVISOR")
 cabal test "${inputs[@]}" --enable-tests --ghc-options=-Werror -j2 --test-show-details=direct all
 cabal build "${inputs[@]}" --enable-tests --ghc-options=-Werror -j2 exe:alpaca-trading-demo
 bin=$(cabal list-bin "${inputs[@]}" --enable-tests --ghc-options=-Werror exe:alpaca-trading-demo)

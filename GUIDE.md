@@ -53,6 +53,8 @@ storage outside all three sources. Set OUT and TMPDIR to those absolute
 paths, export TMPDIR and run from the Demo source root.
 
 ```sh
+# Prepare the candidate Client supervisor dependency before disconnecting.
+(cd ../alpaca-trading-client && stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins interactive-process)
 # Set RELEASED_TRADING_CLIENT_ARCHIVE if the published 0.1.0.0 Client
 # archive is outside the default Cabal package cache.
 unshare -Urn bash scripts/order-update-replay.sh "$OUT"
