@@ -76,7 +76,7 @@ jobs:
             tar xzf "$archive" --strip-components=1 -C "$root/$package"
           }
           fetch_source alpaca-trading-api 83ab0a9f2124b3ebcea3b63f8ec0f1dd2c883c1f af81f820ea4f72cbc6dfbe4c233dd3ca40d65ebda9d5fe5cb7a510d1749660ca
-          fetch_source alpaca-trading-client 73db8267fe6fcc38a79a2c6393512d89bae36921 5df1976a48608fd6dfb0bea305552cd0abe01579b5f60b8282f329bb92b644e9
+          fetch_source alpaca-trading-client 080de1450e3e5449489f251e0eaa3b52e7226b7a 6331134b4ac183913ea7ddadfc28888280031a6540ebbb7c5a229d28487c148f
           tar xzf "$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz" --strip-components=1 -C "$root/alpaca-trading-demo"
           (cd "$root/alpaca-trading-client"
            stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins interactive-process)
