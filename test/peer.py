@@ -133,6 +133,24 @@ def exchange(i, context, status, value, headers, stall):
                          f"X-Private: hidden-header\r\n{headers}{length}\r\n").encode() + body)
 
 
+@contextmanager
+def launch(stdout):
+    binary = sys.argv[1]
+    piped = stdout == subprocess.PIPE
+    command = [binary + ".supervise", binary] if piped else [binary, "--paper-read-check"]
+    with subprocess.Popen(command, env=env, stdout=stdout, stderr=subprocess.PIPE) as child:
+        try:
+            yield child
+        finally:
+            if piped and child.poll() is None:
+                # Give the supervisor time to stop and reap the installed Demo.
+                child.terminate()
+                try:
+                    child.wait(timeout=7)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+
+
 def run(changes=None, skips=(), stop=None, reason="", status=200, headers="", context=good,
         stall=False, setup=False, stdout=subprocess.PIPE):
     global cases
@@ -143,8 +161,7 @@ def run(changes=None, skips=(), stop=None, reason="", status=200, headers="", co
     start = time.monotonic()
     expected = ["paper"]
     attempts = 0
-    with subprocess.Popen([sys.argv[1], "--paper-read-check"], env=env,
-                          stdout=stdout, stderr=subprocess.PIPE) as child:
+    with launch(stdout) as child:
         for i, row in enumerate(ROWS):
             if stop is not None and i > stop:
                 outcome = "unattempted"

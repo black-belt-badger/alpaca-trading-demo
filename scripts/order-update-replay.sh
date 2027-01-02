@@ -59,6 +59,7 @@ cmp "$demo/stream-recovery.txt" "$out/recovery.txt"
 cat "$out/recovery.txt"
 cmp "$demo/offline.txt" "$out/default.txt"
 cmp "$demo/order-update-replay.txt" "$out/replay.txt"
+(cd "$demo"; bash scripts/build-paper-supervisor.sh "$out/installed/bin/alpaca-trading-demo" "$out/supervisor-build")
 # Exercise the exact installed opt-in build's existing one-shot paper check
 # against the same isolated synthetic TLS peer as the public package replay.
 # The Client's ordinary-peer phase runs its own Haskell test executable.

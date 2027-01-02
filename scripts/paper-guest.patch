@@ -1,0 +1,19 @@
+--- guest.sh
++++ guest.sh
+@@ -8,6 +8,7 @@
+ mkdir -p "$root"/{bin,dev,etc/ssl/certs,proc,sys,tmp,usr/lib}
+ touch "$root"/etc/{hosts,nsswitch.conf,ssl/certs/ca-certificates.crt}
+ cp "$1" "$root/contracts"
++cp "$1.supervise" "$root/contracts.supervise"
+ cp test/{namespace.sh,peer.py} "$root/"
+ cp -L /usr/bin/{busybox,python3,openssl} "$root/bin"
+ ln -s busybox "$root/bin/sh"
+@@ -15,7 +16,7 @@
+ # The interpreter's prefix must match its standard library.
+ mkdir "$root/usr/bin"
+ mv "$root/bin/python3" "$root/usr/bin/"
+-ldd "$root"/bin/{busybox,openssl} "$root/usr/bin/python3" "$1" \
++ldd "$root"/bin/{busybox,openssl} "$root/usr/bin/python3" "$1" "$1.supervise" \
+     /usr/lib/python3.13/lib-dynload/_{ssl,hashlib}*.so |
+     awk '$2=="=>" && $3~/^\// {print $3} $1~/^\/.*ld-linux/ {print $1}' |
+     sort -u | xargs cp -L --parents -t "$root"

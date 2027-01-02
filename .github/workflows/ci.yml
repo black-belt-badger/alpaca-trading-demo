@@ -53,13 +53,13 @@ jobs:
           stack --system-ghc --no-install-ghc --lock-file=error-on-write build --test --only-dependencies
           echo 'offline: False' > cabal.project.local
           cabal build all --only-dependencies --enable-tests
-          stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory haddock-bundles http-types
+          stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory haddock-bundles http-types interactive-process
       - name: Replay all three source archives with isolated synthetic peers
         run: |
           api="$RUNNER_TEMP/alpaca-trading-api-0.1.0.0.tar.gz"
           client="$RUNNER_TEMP/alpaca-trading-client-0.1.0.0.tar.gz"
           demo="$RUNNER_TEMP/alpaca-trading-demo-0.1.0.0.tar.gz"
-          digest=b3e76850be76ab717a7839e722b0496bf19d7489265a0d56a8517c30ddf88a3c
+          digest=581090f6450297248b53eb91487e9ad953c5e80920c1bc3e31b93f03fe2a924e
           unshare -Urn bash scripts/replay.sh "$api" "$client" "$demo" "$digest"
       - name: Verify the installed lifecycle from three pinned archives
         run: |

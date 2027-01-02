@@ -42,6 +42,8 @@ extra-doc-files:
 - examples/offline-consumer/app/Main.hs
 - scripts/*.sh
 - test/Offline.hs
+- test/SupervisePaperRead.hs
+- scripts/paper-guest.patch
 - test/peer.py
 dependencies:
 - base >= 4.20 && < 4.21
