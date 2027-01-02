@@ -40,3 +40,4 @@ clockPeer peer = peer $ \ctx -> do
       body = "{\"clocks\":[" <> entry "XNAS" "core" "2032-03-04T21:00:00Z" <> "," <>
         entry "XNYS" "special_session" "2032-03-04T18:00:00Z" <> "]}"
   TLS.sendData ctx (L.fromStrict (respond "200" body))
+  TLS.recvData ctx >>= check "unexpected data after the clock GET" . B.null

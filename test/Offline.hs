@@ -111,7 +111,7 @@ verify harness self transcript = do
       checkOutput harness args (guarded dummy) (Just readonly)
     interruptOutput harness args
   putStrLn "PASS closed and read-only stdout, SIGINT on full pipes in all modes"
-  forM_ [[""], ["--paper"], ["--help"], ["--"], ["--", flag], [flag, flag],
+  forM_ [[""], ["--paper"], ["--offline-market-clock"], ["--help"], ["--"], ["--", flag], [flag, flag],
          [flag <> "=secret"], ["--key", "private"], [flag, "private"], ["url", flag],
          [flag, "+RTS", "-RTS"], ["--RTS", flag], ["+RTS", "hidden"], [BS.singleton 255]] $ \args ->
     check args (guarded dummy) (failure 1) bad
