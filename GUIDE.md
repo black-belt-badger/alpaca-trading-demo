@@ -149,11 +149,11 @@ Hpack 0.39.6 and cabal-install 3.16.1.0. Prepare the locked caches first,
 including tests. Both builds use tls 2.6.5. Cabal uses the frozen index state
 2026-12-29T03:05:38Z. No external network or real keys during verification.
 
-Before entering the isolated build environment, prepare the inventory and documentation tools
-in the Demo’s verification-only Stack plan.
+Before entering the isolated build environment, prepare the archive, inventory,
+documentation and supervisor tools in the Demo’s verification-only Stack plan.
 
 ```sh
-stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory haddock-bundles http-types
+stack --stack-yaml stack-source-checks.yaml --system-ghc --no-install-ghc --lock-file=error-on-write build --no-copy-bins archive-inventory haddock-bundles http-types interactive-process source-archive
 ```
 
 Use these 0.1.0.0 source archives. Verify the SHA-256 values independently.
@@ -186,7 +186,10 @@ unshare -Urn bash scripts/replay.sh "$API" "$CLIENT" "$DEMO" "$DIGEST"
 
 Omit the outer unshare only inside an already isolated build namespace
 with only loopback and no external routes. The script verifies this,
-checks the digests before extraction, and prints its private evidence directory.
+checks the three digests on bounded copies before staging, and prints its
+private evidence directory. Run it from the same Demo source tree used to
+build the Demo archive so it can check Cabal's source list and exported bytes.
+The published API and Client archives use their recorded release digests.
 Use GNU tar, gzip, gcc, bash, patch, util-linux, iproute2, OpenSSL, cmark-gfm and Python 3.
 The pinned Client launcher creates fresh network and mount namespaces,
 verifies loopback and routes and mounts files-only resolution and synthetic
